@@ -124,7 +124,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             textTransform: 'uppercase',
           }}
         >
-          tayo.design
+          adedigba.online
         </div>
       </div>
     ),

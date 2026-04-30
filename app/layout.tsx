@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     ? process.env.NEXT_PUBLIC_APP_URL 
     : process.env.VERCEL_URL 
       ? `https://${process.env.VERCEL_URL}` 
-      : "http://localhost:3000"
+      : "https://things.adedigba.online"
   ),
   title: {
     default: "tayo adedigba — design engineer notebook",
