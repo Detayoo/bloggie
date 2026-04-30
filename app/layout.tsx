@@ -16,9 +16,23 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   title: "bloggie — a design engineer's notebook",
   description:
     "Thoughts on design engineering, motion, and building things that feel good.",
+  openGraph: {
+    title: "bloggie",
+    description: "a design engineer's notebook",
+    siteName: "bloggie",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "bloggie",
+    description: "a design engineer's notebook",
+    creator: "@detayoo",
+  },
 }
 
 export default function RootLayout({

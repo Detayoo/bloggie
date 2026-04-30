@@ -24,6 +24,39 @@ import { usePost } from "@/hooks/use-post"
 import { useKudos } from "@/hooks/use-kudos"
 import { CustomLoader } from "@/components/custom-loader"
 import { SwipeToKudos } from "@/components/swipe-to-kudos"
+import { supabase } from "@/lib/supabase"
+import type { Metadata } from "next"
+import { useState, useEffect } from "react"
+import Confetti from "react-confetti"
+import { useWindowSize } from "react-use"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const { data: post } = await supabase
+    .from("posts")
+    .select("title, excerpt")
+    .eq("slug", slug)
+    .single()
+
+  if (!post) return { title: "Post Not Found" }
+
+  return {
+    title: `${post.title} — bloggie`,
+    description: post.excerpt,
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+    },
+    twitter: {
+      title: post.title,
+      description: post.excerpt,
+    },
+  }
+}
 
 export default function PostPage({
   params,
@@ -31,6 +64,8 @@ export default function PostPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = use(params)
+  const { width, height } = useWindowSize()
+  const [showConfetti, setShowConfetti] = useState(false)
 
   // ─── Supabase Query ───
   const { post, isLoading, error } = usePost(slug)
@@ -42,6 +77,13 @@ export default function PostPage({
     isSubmitting,
     submitKudos,
   } = useKudos(post?.id ?? "", post?.kudos_count ?? 0)
+
+  // Trigger celebration
+  const handleKudosSuccess = async () => {
+    await submitKudos()
+    setShowConfetti(true)
+    setTimeout(() => setShowConfetti(false), 5000)
+  }
 
   // ── Loading State ──
   if (isLoading) {
@@ -209,9 +251,24 @@ export default function PostPage({
         <SwipeToKudos
           kudosCount={kudosCount}
           isSubmitting={isSubmitting}
-          onSwipeComplete={submitKudos}
+          onSwipeComplete={handleKudosSuccess}
         />
       </motion.div>
+
+      {/* ── Celebration Confetti ── */}
+      {showConfetti && (
+        <div style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 100 }}>
+          <Confetti
+            width={width}
+            height={height}
+            recycle={false}
+            numberOfPieces={400}
+            gravity={0.15}
+            initialVelocityY={20}
+            colors={["#FF0080", "#FFFFFF", "#000000", "#FFD700"]}
+          />
+        </div>
+      )}
     </motion.article>
   )
 }
