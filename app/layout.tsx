@@ -17,22 +17,56 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Analytics } from "@vercel/analytics/react"
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
-  title: "bloggie — a design engineer's notebook",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL 
+    ? process.env.NEXT_PUBLIC_APP_URL 
+    : process.env.VERCEL_URL 
+      ? `https://${process.env.VERCEL_URL}` 
+      : "http://localhost:3000"
+  ),
+  title: {
+    default: "tayo adedigba — design engineer notebook",
+    template: "%s | tayo adedigba",
+  },
   description:
-    "Thoughts on design engineering, motion, and building things that feel good.",
+    "a design engineer's notebook. thoughts on motion, high-end UI, and building software that feels alive.",
+  keywords: ["design engineer", "portfolio", "motion design", "next.js", "frontend engineering", "ui engineer"],
+  authors: [{ name: "tayo adedigba" }],
+  creator: "tayo adedigba",
   openGraph: {
-    title: "bloggie",
+    title: "tayo adedigba",
     description: "a design engineer's notebook",
-    siteName: "bloggie",
+    siteName: "tayo adedigba",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "bloggie",
+    title: "tayo adedigba",
     description: "a design engineer's notebook",
     creator: "@detayoo",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon/favicon.ico" },
+      { url: "/favicon/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [
+      { url: "/favicon/apple-touch-icon.png", sizes: "180x180" },
+    ],
+  },
+  manifest: "/favicon/site.webmanifest",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 }
 

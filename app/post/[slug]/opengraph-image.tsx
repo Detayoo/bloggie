@@ -16,7 +16,7 @@ import { supabase } from '@/lib/supabase'
 export const runtime = 'edge'
 
 // Image metadata
-export const alt = 'Bloggie Post'
+export const alt = 'tayo adedigba post'
 export const size = {
   width: 1200,
   height: 630,
@@ -24,16 +24,17 @@ export const size = {
 
 export const contentType = 'image/png'
 
-export default async function Image({ params }: { params: { slug: string } }) {
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  
   // ─── Fetch Post Title ───
-  // We need the title to render it on the image
   const { data: post } = await supabase
     .from('posts')
     .select('title')
-    .eq('slug', params.slug)
+    .eq('slug', slug)
     .single()
 
-  const title = post?.title || 'Bloggie'
+  const title = post?.title || 'tayo adedigba'
 
   return new ImageResponse(
     (
@@ -77,7 +78,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
           }}
         >
           <div style={{ width: '12px', height: '12px', borderRadius: '2px', backgroundColor: '#FF0080' }} />
-          <span style={{ color: '#fff', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em' }}>bloggie</span>
+          <span style={{ color: '#fff', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em' }}>tayo adedigba</span>
         </div>
 
         {/* Main Title — Bold Cinematic Grid */}
@@ -123,7 +124,7 @@ export default async function Image({ params }: { params: { slug: string } }) {
             textTransform: 'uppercase',
           }}
         >
-          bloggie.design
+          tayo.design
         </div>
       </div>
     ),

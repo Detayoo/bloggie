@@ -151,7 +151,7 @@ export function SwipeToKudos({
         }}
       >
         {/* ── Hint label ── */}
-        <motion.span
+        <div
           style={{
             position: "absolute",
             inset: 0,
@@ -162,7 +162,6 @@ export function SwipeToKudos({
             fontWeight: 700,
             letterSpacing: "-0.03em",
             color: "#000000",
-            opacity: hintOpacity,
             pointerEvents: "none",
             userSelect: "none",
           }}
@@ -171,10 +170,15 @@ export function SwipeToKudos({
             {state === "complete" ? (
               <motion.span
                 key="thanks"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, x: -24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 24 }}
+                transition={{ 
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 30,
+                  mass: 0.8
+                }}
               >
                 Success ✓
               </motion.span>
@@ -184,18 +188,19 @@ export function SwipeToKudos({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                style={{ opacity: hintOpacity }}
               >
                 Slide to kudo
               </motion.span>
             )}
           </AnimatePresence>
-        </motion.span>
+        </div>
 
         {/* ── Draggable Handle (affordance) ── */}
         <motion.div
           drag="x"
           dragConstraints={{ left: 0, right: Math.max(maxDrag, 0) }}
-          dragElastic={0.05}
+          dragElastic={0.1} // More 'give' at the edges
           dragMomentum={false}
           onDragStart={() => setState("dragging")}
           onDragEnd={handleDragEnd}
@@ -225,8 +230,9 @@ export function SwipeToKudos({
           }
           transition={{
             type: "spring",
-            stiffness: 500,
+            stiffness: 350,
             damping: 35,
+            mass: 0.8,
           }}
           role="slider"
         >

@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────
--- Bloggie — Posts Table Schema
+-- tayo adedigba — Posts Table Schema
 -- ─────────────────────────────────────────────────────────────
 -- Run this in your Supabase SQL Editor:
 -- https://supabase.com/dashboard → your project → SQL Editor

@@ -48,7 +48,7 @@ export default function HomePage() {
             margin: 0,
           }}
         >
-          bloggie
+          tayo adedigba
         </h1>
         <p
           style={{

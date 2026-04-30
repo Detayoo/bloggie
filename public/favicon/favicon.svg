@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="32" height="32" rx="6" fill="#232323"></rect>
+  
+  <!-- Modern geometric "T" monogram -->
+  <!-- Horizontal bar -->
+  <rect x="6" y="8" width="20" height="3" rx="1.5" fill="#ffffff"></rect>
+  
+  <!-- Vertical bar with slight taper for modern feel -->
+  <path d="M14.5 11 L14.5 24 C14.5 24.8284 15.1716 25.5 16 25.5 C16.8284 25.5 17.5 24.8284 17.5 24 L17.5 11 Z" fill="#ffffff"></path>
+  
+  <!-- Accent dot (representing precision/attention to detail) -->
+  <circle cx="16" cy="23" r="1.5" fill="#FF6B6B" opacity="0.9"></circle>
+</svg></svg><style>@media (prefers-color-scheme: light) { :root { filter: contrast(1) brightness(1); } }
+@media (prefers-color-scheme: dark) { :root { filter: none; } }
+</style></svg>

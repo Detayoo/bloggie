@@ -13,7 +13,7 @@ import { ImageResponse } from 'next/og'
 
 export const runtime = 'edge'
 
-export const alt = 'Bloggie — Design Engineer Notebook'
+export const alt = 'tayo adedigba — design engineer notebook'
 export const size = {
   width: 1200,
   height: 630,
@@ -83,7 +83,7 @@ export default async function Image() {
               padding: 0,
             }}
           >
-            bloggie
+            tayo adedigba
           </h1>
 
           <p
