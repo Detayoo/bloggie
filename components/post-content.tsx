@@ -118,15 +118,57 @@ export function PostContent({ post }: PostContentProps) {
       </header>
 
       {/* ── Post Content ── */}
-      <div
-        style={{
-          fontSize: "15px",
-          lineHeight: 1.75,
-          color: "var(--foreground)",
-          letterSpacing: "0.005em",
-        }}
-        dangerouslySetInnerHTML={{ __html: post.content }}
-      />
+      <div className="post-body" dangerouslySetInnerHTML={{ __html: post.content }} />
+
+      <style jsx>{`
+        .post-body :global(p) {
+          margin: 0 0 1.25em 0;
+        }
+        .post-body :global(h2) {
+          display: block;
+          font-size: 22px !important;
+          font-weight: 700 !important;
+          letter-spacing: -0.03em;
+          margin: 1.8em 0 0.6em 0 !important;
+          line-height: 1.2;
+        }
+        .post-body :global(h3) {
+          display: block;
+          font-size: 18px !important;
+          font-weight: 600 !important;
+          letter-spacing: -0.02em;
+          margin: 1.5em 0 0.5em 0 !important;
+          line-height: 1.3;
+        }
+        .post-body :global(ul), .post-body :global(ol) {
+          padding-left: 1.5em;
+          margin: 0 0 1.25em 0;
+          list-style: disc;
+        }
+        .post-body :global(ol) {
+          list-style: decimal;
+        }
+        .post-body :global(blockquote) {
+          border-left: 3px solid var(--border);
+          padding-left: var(--space-md);
+          margin: 1.5em 0;
+          color: var(--muted-foreground);
+          font-style: italic;
+        }
+        .post-body :global(code) {
+          background: var(--muted);
+          padding: 2px 6px;
+          border-radius: 4px;
+          font-size: 0.9em;
+        }
+        .post-body :global(pre) {
+          background: var(--muted);
+          padding: var(--space-md);
+          border-radius: var(--radius-md);
+          overflow-x: auto;
+          margin: 1.5em 0;
+        }
+      `}</style>
 
       {/* ── Divider ── */}
       <hr

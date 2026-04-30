@@ -15,6 +15,7 @@ import type { Metadata } from "next"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Analytics } from "@vercel/analytics/react"
+import { CustomCursor } from "@/components/custom-cursor"
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -25,11 +26,11 @@ export const metadata: Metadata = {
       : "https://things.adedigba.online"
   ),
   title: {
-    default: "tayo adedigba — design engineer notebook",
+    default: "thing.",
     template: "%s | tayo adedigba",
   },
   description:
-    "a design engineer's notebook. thoughts on motion, high-end UI, and building software that feels alive.",
+    "writing.",
   keywords: ["design engineer", "portfolio", "motion design", "next.js", "frontend engineering", "ui engineer"],
   authors: [{ name: "tayo adedigba" }],
   creator: "tayo adedigba",
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "tayo adedigba",
     description: "a design engineer's notebook",
-    creator: "@detayoo",
+    creator: "@adedigggba",
   },
   icons: {
     icon: [
@@ -79,6 +80,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className="antialiased font-sans">
       <body>
         <ThemeProvider>
+          <CustomCursor />
           {/* ─── Base-style Tokens (spacing, colors) ───
               Content wrapper: max 600px centered on desktop, full-width on mobile */}
           <main

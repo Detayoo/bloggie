@@ -166,7 +166,7 @@ export function SwipeToKudos({
             userSelect: "none",
           }}
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             {state === "complete" ? (
               <motion.span
                 key="thanks"
@@ -179,8 +179,9 @@ export function SwipeToKudos({
                   damping: 30,
                   mass: 0.8
                 }}
+                style={{ position: "absolute" }}
               >
-                Success ✓
+                thanks for reading ✓
               </motion.span>
             ) : (
               <motion.span
@@ -188,9 +189,9 @@ export function SwipeToKudos({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                style={{ opacity: hintOpacity }}
+                style={{ opacity: hintOpacity, position: "absolute" }}
               >
-                Slide to kudo
+                slide to salute
               </motion.span>
             )}
           </AnimatePresence>

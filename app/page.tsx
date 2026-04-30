@@ -48,7 +48,7 @@ export default function HomePage() {
             margin: 0,
           }}
         >
-          tayo adedigba
+        thing.
         </h1>
         <p
           style={{
@@ -58,7 +58,7 @@ export default function HomePage() {
             lineHeight: 1.5,
           }}
         >
-          a design engineer&apos;s notebook
+          writing
         </p>
       </motion.header>
 
