@@ -9,15 +9,14 @@
 // - Same height as standard buttons
 //
 // ─── motion/react Gesture + Animation ───
-// Uses motion.div drag="x" for the swipe gesture, animated
-// fill for progress, and layout animations for state changes.
+// Uses motion.div drag="x" for the swipe gesture and layout 
+// animations for state changes.
 //
 // ─── use-sound Integration ───
 // Plays tick sounds at drag milestones and kudos sound on success.
 //
 // ─── Base-style Tokens (spacing, colors) ───
-// All sizing derives from CSS custom properties and the design
-// token system defined in globals.css.
+// Sizing and radius refined to match Uber's 'Slide to continue' UI.
 // ─────────────────────────────────────────────────────────────
 
 "use client"
@@ -42,12 +41,10 @@ interface SwipeToKudosProps {
   onSwipeComplete: () => void
 }
 
-// ─── Base Sliding Button Geometry ───
-// Matches standard button height from Base design system
+// ─── Uber Sliding Button Geometry ───
 const TRACK_HEIGHT = 56
-const HANDLE_SIZE = 44
-const TRACK_PADDING = 6
-// Threshold: 85% — forgiving but intentional (Base recommends configurable thresholds)
+const HANDLE_SIZE = 48 // Slightly larger handle for better grip
+const TRACK_PADDING = 4
 const SWIPE_THRESHOLD = 0.85
 
 export function SwipeToKudos({
@@ -68,20 +65,12 @@ export function SwipeToKudos({
   const x = useMotionValue(0)
   const maxDrag = trackWidth - HANDLE_SIZE - TRACK_PADDING * 2
 
-  // Progress: 0 → 1 as handle moves across track
+  // Progress: 0 → 1
   const progress = useTransform(x, [0, Math.max(maxDrag, 1)], [0, 1])
-  // Fill bar width — follows handle position
-  const fillWidth = useTransform(
-    x,
-    [0, Math.max(maxDrag, 1)],
-    [HANDLE_SIZE + TRACK_PADDING * 2, trackWidth]
-  )
-  // Fill opacity — subtle ramp as user drags
-  const fillOpacity = useTransform(x, [0, Math.max(maxDrag, 1)], [0, 0.2])
   // Hint text fades out as user starts dragging
-  const hintOpacity = useTransform(x, [0, 40], [1, 0])
+  const hintOpacity = useTransform(x, [0, 60], [1, 0])
 
-  // Measure track on mount + resize
+  // Measure track
   useEffect(() => {
     function measure() {
       if (trackRef.current) {
@@ -93,8 +82,7 @@ export function SwipeToKudos({
     return () => window.removeEventListener("resize", measure)
   }, [])
 
-  // ─── use-sound Integration ───
-  // Tick sounds at 25%, 50%, 75% milestones during drag
+  // Tick sounds
   useMotionValueEvent(progress, "change", (latest) => {
     const milestone = Math.floor(latest * 4)
     if (milestone > lastMilestone.current && milestone > 0 && milestone < 4) {
@@ -103,7 +91,6 @@ export function SwipeToKudos({
     }
   })
 
-  // ─── motion/react Gesture + Animation ───
   const handleDragEnd = useCallback(() => {
     const currentProgress = progress.get()
     if (currentProgress > SWIPE_THRESHOLD) {
@@ -116,15 +103,13 @@ export function SwipeToKudos({
         setState("idle")
         x.set(0)
         lastMilestone.current = 0
-      }, 2200)
+      }, 2500)
     } else {
-      // Snap back to start
       setState("idle")
       lastMilestone.current = 0
     }
   }, [progress, playSuccess, onSwipeComplete, x])
 
-  // ── Loading: show CustomLoader inside the track ──
   if (isSubmitting && state !== "complete") {
     return (
       <div
@@ -133,9 +118,8 @@ export function SwipeToKudos({
           alignItems: "center",
           justifyContent: "center",
           height: TRACK_HEIGHT,
-          borderRadius: 16,
-          background: "var(--muted)",
-          border: "1px solid var(--border)",
+          borderRadius: 12,
+          background: "#F3F3F3",
         }}
       >
         <CustomLoader size="sm" label="Sending kudos…" />
@@ -148,43 +132,25 @@ export function SwipeToKudos({
       style={{
         display: "flex",
         flexDirection: "column",
-        gap: "var(--space-sm)",
+        gap: "var(--space-md)",
         alignItems: "center",
+        width: "100%",
       }}
     >
       {/* ── Track (container) ── */}
-      {/* ─── Base-style Tokens (spacing, colors) ─── */}
       <div
         ref={trackRef}
         style={{
           position: "relative",
           width: "100%",
           height: TRACK_HEIGHT,
-          borderRadius: 8,
-          background: "var(--muted)",
+          borderRadius: 12, // Matches Uber 'Slide to continue' UI
+          background: "#F3F3F3", // Light clean gray
           overflow: "hidden",
           touchAction: "none",
-          border: "1px solid var(--border)",
         }}
       >
-        {/* ── Progress fill — accent color follows handle ── */}
-        {/* ─── motion/react Animation ─── */}
-        <motion.div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            height: "100%",
-            width: fillWidth,
-            borderRadius: 8,
-            background: "var(--foreground)",
-            opacity: fillOpacity,
-            pointerEvents: "none",
-          }}
-        />
-
         {/* ── Hint label ── */}
-        {/* ─── Base-style Tokens (spacing, colors) ─── */}
         <motion.span
           style={{
             position: "absolute",
@@ -192,10 +158,10 @@ export function SwipeToKudos({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "13px",
-            fontWeight: 500,
-            letterSpacing: "0.02em",
-            color: "var(--muted-foreground)",
+            fontSize: "20px", // Larger, bolder text like reference
+            fontWeight: 700,
+            letterSpacing: "-0.03em",
+            color: "#000000",
             opacity: hintOpacity,
             pointerEvents: "none",
             userSelect: "none",
@@ -205,13 +171,12 @@ export function SwipeToKudos({
             {state === "complete" ? (
               <motion.span
                 key="thanks"
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
+                exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                style={{ color: "var(--foreground)", fontWeight: 600 }}
               >
-                Kudos sent ✓
+                Success ✓
               </motion.span>
             ) : (
               <motion.span
@@ -220,15 +185,13 @@ export function SwipeToKudos({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                slide to send kudos
+                Slide to kudo
               </motion.span>
             )}
           </AnimatePresence>
         </motion.span>
 
         {/* ── Draggable Handle (affordance) ── */}
-        {/* ─── motion/react Gesture + Animation ─── */}
-        {/* Base spec: high-contrast primary background, single arrow icon */}
         <motion.div
           drag="x"
           dragConstraints={{ left: 0, right: Math.max(maxDrag, 0) }}
@@ -243,11 +206,8 @@ export function SwipeToKudos({
             left: TRACK_PADDING,
             width: HANDLE_SIZE,
             height: HANDLE_SIZE,
-            borderRadius: 12,
-            // Base spec: high-contrast primary for the affordance
-            background: state === "complete"
-              ? "var(--foreground)"
-              : "var(--foreground)",
+            borderRadius: 10, // Rounded square like reference
+            background: "#000000",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -255,7 +215,7 @@ export function SwipeToKudos({
             zIndex: 2,
             boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
           }}
-          whileTap={{ scale: state === "complete" ? 1 : 0.95 }}
+          whileTap={{ scale: state === "complete" ? 1 : 0.98 }}
           animate={
             state === "complete"
               ? { x: maxDrag, scale: 1 }
@@ -265,35 +225,18 @@ export function SwipeToKudos({
           }
           transition={{
             type: "spring",
-            stiffness: 400,
-            damping: 30,
+            stiffness: 500,
+            damping: 35,
           }}
           role="slider"
-          aria-label="Slide to send kudos"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          tabIndex={0}
-          onKeyDown={(e: React.KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              setState("complete")
-              playSuccess()
-              onSwipeComplete()
-              setTimeout(() => {
-                setState("idle")
-                x.set(0)
-                lastMilestone.current = 0
-              }, 2200)
-            }
-          }}
         >
-          {/* Base spec: single arrow icon indicating swipe direction */}
+          {/* Stylized Uber-style arrow icon */}
           <AnimatePresence mode="wait">
             {state === "complete" ? (
               <motion.svg
                 key="check"
-                width="18"
-                height="18"
+                width="24"
+                height="24"
                 viewBox="0 0 24 24"
                 fill="none"
                 initial={{ scale: 0, rotate: -90 }}
@@ -302,8 +245,8 @@ export function SwipeToKudos({
               >
                 <path
                   d="M5 12l5 5L20 7"
-                  stroke="var(--background)"
-                  strokeWidth="2.5"
+                  stroke="#FFFFFF"
+                  strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -311,85 +254,38 @@ export function SwipeToKudos({
             ) : (
               <motion.svg
                 key="arrow"
-                width="18"
-                height="18"
+                width="24"
+                height="24"
                 viewBox="0 0 24 24"
                 fill="none"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
+                {/* Custom Uber-style arrow: tail with line-dot */}
                 <path
-                  d="M5 12h14M13 6l6 6-6 6"
-                  stroke="var(--background)"
-                  strokeWidth="2"
+                  d="M4 12h16M13 5l7 7-7 7"
+                  stroke="#FFFFFF"
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
+                <rect x="4" y="11" width="2" height="2" fill="#FFFFFF" rx="1" />
               </motion.svg>
             )}
           </AnimatePresence>
         </motion.div>
-
-        {/* ── Particle burst on completion ── */}
-        {/* ─── motion/react Animation ─── */}
-        <AnimatePresence>
-          {state === "complete" && (
-            <>
-              {[...Array(8)].map((_, i) => (
-                <motion.div
-                  key={`particle-${i}`}
-                  initial={{
-                    opacity: 1,
-                    scale: 0,
-                    x: trackWidth - TRACK_PADDING - HANDLE_SIZE / 2,
-                    y: TRACK_HEIGHT / 2,
-                  }}
-                  animate={{
-                    opacity: 0,
-                    scale: 1,
-                    x:
-                      trackWidth -
-                      TRACK_PADDING -
-                      HANDLE_SIZE / 2 +
-                      Math.cos((i * Math.PI * 2) / 8) * 30,
-                    y:
-                      TRACK_HEIGHT / 2 +
-                      Math.sin((i * Math.PI * 2) / 8) * 30,
-                  }}
-                  exit={{ opacity: 0 }}
-                  transition={{
-                    duration: 0.5,
-                    ease: [0.16, 1, 0.3, 1],
-                    delay: i * 0.025,
-                  }}
-                  style={{
-                    position: "absolute",
-                    width: 4,
-                    height: 4,
-                    borderRadius: "50%",
-                    background: "var(--foreground)",
-                    pointerEvents: "none",
-                    zIndex: 1,
-                  }}
-                />
-              ))}
-            </>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* ── Kudos Count ── */}
-      {/* ─── Base-style Tokens (spacing, colors) ─── */}
       <motion.p
         key={kudosCount}
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         style={{
-          fontSize: "13px",
+          fontSize: "14px",
           color: "var(--muted-foreground)",
-          fontWeight: 400,
+          fontWeight: 500,
           margin: 0,
           fontVariantNumeric: "tabular-nums",
         }}
