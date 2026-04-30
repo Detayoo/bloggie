@@ -1,15 +1,25 @@
-import { Geist, Geist_Mono, DM_Sans } from "next/font/google"
+// ─────────────────────────────────────────────────────────────
+// Root Layout
+// ─────────────────────────────────────────────────────────────
+// Enforces a 600px max-width on desktop and full-width on mobile.
+//
+// ─── Base-style Tokens (spacing, colors) ───
+// Uses --content-max-width and --content-padding from globals.css.
+//
+// ─── Uber Move Typography ───
+// Uber Move Text is loaded via CSS @font-face in globals.css,
+// applied through Tailwind's --font-sans variable.
+// ─────────────────────────────────────────────────────────────
 
+import type { Metadata } from "next"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
 
-const dmSans = DM_Sans({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+export const metadata: Metadata = {
+  title: "bloggie — a design engineer's notebook",
+  description:
+    "Thoughts on design engineering, motion, and building things that feel good.",
+}
 
 export default function RootLayout({
   children,
@@ -17,13 +27,24 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", dmSans.variable)}
-    >
+    <html lang="en" suppressHydrationWarning className="antialiased font-sans">
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {/* ─── Base-style Tokens (spacing, colors) ───
+              Content wrapper: max 600px centered on desktop, full-width on mobile */}
+          <main
+            style={{
+              maxWidth: "var(--content-max-width)",
+              width: "100%",
+              marginInline: "auto",
+              paddingInline: "var(--content-padding)",
+              paddingBlock: "var(--space-2xl)",
+              minHeight: "100dvh",
+            }}
+          >
+            {children}
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   )
