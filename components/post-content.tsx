@@ -43,41 +43,33 @@ export function PostContent({ post }: PostContentProps) {
 
   return (
     // ─── motion/react Animation ───
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {/* ── Back Link — Uber inbox style ── */}
+    <article>
+      {/* ── Back Link — Glass Circle ── */}
       <Link
         href="/"
-        aria-label="Back to posts"
+        aria-label="Back to home"
+        className="glass glow-hover"
         style={{
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
-          width: 40,
-          height: 40,
-          marginLeft: -8,
-          marginBottom: "var(--space-md)",
-          borderRadius: "var(--radius-lg)",
+          width: 44,
+          height: 44,
+          marginLeft: -10,
+          marginBottom: "var(--space-xl)",
+          borderRadius: "50%",
           color: "var(--foreground)",
           textDecoration: "none",
-          transition: "background var(--duration-fast) var(--ease-out-expo)",
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "var(--muted)"
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "transparent"
+          border: "1px solid var(--border)",
+          transition: "all var(--duration-normal) var(--ease-out-expo)",
         }}
       >
         <svg
-          width="22"
-          height="22"
+          width="20"
+          height="20"
           viewBox="0 0 24 24"
           fill="none"
-          strokeWidth="2.5"
+          strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
           stroke="currentColor"
@@ -87,26 +79,17 @@ export function PostContent({ post }: PostContentProps) {
       </Link>
 
       {/* ── Post Header ── */}
-      <header style={{ marginBottom: "var(--space-xl)" }}>
-        <h1
-          style={{
-            fontSize: "26px",
-            fontWeight: 700,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.25,
-            margin: 0,
-          }}
-        >
-          {post.title}
-        </h1>
+      <header style={{ marginBottom: "var(--space-2xl)" }}>
         <time
           dateTime={post.published_at}
           style={{
             display: "block",
-            fontSize: "13px",
-            color: "var(--muted-foreground)",
-            marginTop: "var(--space-sm)",
-            fontVariantNumeric: "tabular-nums",
+            fontSize: "12px",
+            fontWeight: 700,
+            color: "var(--accent-warm)",
+            textTransform: "uppercase",
+            letterSpacing: "0.15em",
+            marginBottom: "var(--space-sm)",
           }}
         >
           {new Date(post.published_at).toLocaleDateString("en-US", {
@@ -115,10 +98,31 @@ export function PostContent({ post }: PostContentProps) {
             day: "numeric",
           })}
         </time>
+        <h1
+          className="text-gradient"
+          style={{
+            fontSize: "36px",
+            fontWeight: 800,
+            letterSpacing: "-0.05em",
+            lineHeight: 1.1,
+            margin: 0,
+          }}
+        >
+          {post.title}
+        </h1>
       </header>
 
-      {/* ── Post Content ── */}
-      <div className="post-body" dangerouslySetInnerHTML={{ __html: post.content }} />
+      {/* ── Post Content — Glass Body ── */}
+      <div 
+        className="post-body glass" 
+        style={{
+          padding: "var(--space-xl)",
+          borderRadius: "var(--radius-2xl)",
+          border: "1px solid var(--border)",
+          marginBottom: "var(--space-2xl)",
+        }}
+        dangerouslySetInnerHTML={{ __html: post.content }} 
+      />
 
       <style jsx>{`
         .post-body :global(p) {
@@ -210,6 +214,6 @@ export function PostContent({ post }: PostContentProps) {
           />
         </div>
       )}
-    </motion.article>
+    </article>
   )
 }

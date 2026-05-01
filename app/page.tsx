@@ -1,204 +1,170 @@
-// ─────────────────────────────────────────────────────────────
-// Homepage — Post List
-// ─────────────────────────────────────────────────────────────
-// Fetches all posts from Supabase and renders them as a minimal
-// list with staggered fade-in animations.
-//
-// ─── Supabase Query ───
-// Data is fetched via the usePosts() hook.
-//
-// ─── motion/react Animation ───
-// Each post item staggers in with fade + slide-up.
-//
-// ─── Base-style Tokens (spacing, colors) ───
-// Typography, spacing, and colors all derive from the design
-// token system in globals.css.
-// ─────────────────────────────────────────────────────────────
-
 "use client"
 
+import { useState, useEffect } from "react"
 import Link from "next/link"
-import { motion } from "motion/react"
 import { usePosts } from "@/hooks/use-posts"
 import { CustomLoader } from "@/components/custom-loader"
 
 export default function HomePage() {
-  // ─── Supabase Query ───
   const { posts, isLoading, error } = usePosts()
+  const [activeSubtitle, setActiveSubtitle] = useState(0)
+  const subtitles = ["writing", "building", "designing"]
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSubtitle((prev) => (prev + 1) % subtitles.length)
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [])
+
+  if (isLoading) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", paddingBlock: "var(--space-3xl)" }}>
+        <CustomLoader label="Syncing content…" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div style={{ paddingBlock: "var(--space-3xl)", textAlign: "center" }}>
+        <p style={{ color: "var(--muted-foreground)" }}>{error}</p>
+      </div>
+    )
+  }
+
+  const [feature, ...others] = posts
 
   return (
     <div>
       {/* ── Header ── */}
-      {/* ─── Base-style Tokens (spacing, colors) ─── */}
-      {/* ─── motion/react Animation ─── */}
-      <motion.header
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        style={{
-          marginBottom: "var(--space-2xl)",
-        }}
-      >
-        <h1
-          style={{
-            fontSize: "24px",
-            fontWeight: 800,
-            letterSpacing: "-0.04em",
-            lineHeight: 1.1,
-            margin: 0,
-          }}
-        >
-        thing.
-        </h1>
-        <p
-          style={{
-            fontSize: "14px",
-            color: "var(--muted-foreground)",
-            marginTop: "var(--space-xs)",
-            lineHeight: 1.5,
-          }}
-        >
-          writing
-        </p>
-      </motion.header>
-
-      {/* ── Loading State ── */}
-      {isLoading && (
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            paddingBlock: "var(--space-3xl)",
-          }}
-        >
-          <CustomLoader label="Loading posts…" />
+      <header style={{ marginBottom: "var(--space-3xl)" }}>
+        <h1 style={{ fontSize: "32px", fontWeight: 800, letterSpacing: "-0.05em", margin: 0 }}>thing.</h1>
+        <div style={{ marginTop: "var(--space-sm)", display: "flex", gap: "var(--space-md)", alignItems: "center" }}>
+          <div className="t-text-swap" style={{ fontSize: "15px", fontWeight: 500, height: "20px" }}>
+            {subtitles.map((text, i) => (
+              <span key={text} className={activeSubtitle === i ? "is-visible" : ""}>{text}</span>
+            ))}
+          </div>
+          <div style={{ width: "4px", height: "4px", borderRadius: "50%", background: "var(--border)" }} />
+          <p style={{ fontSize: "14px", color: "var(--muted-foreground)", margin: 0 }}>design engineer</p>
         </div>
-      )}
+      </header>
 
-      {/* ── Error State ── */}
-      {error && (
-        <p
-          style={{
-            fontSize: "14px",
-            color: "var(--muted-foreground)",
-            textAlign: "center",
-            paddingBlock: "var(--space-xl)",
-          }}
-        >
-          Could not load posts.
-        </p>
-      )}
+      {/* ── Editorial Feed ── */}
+      <div style={{ display: "grid", gap: "var(--space-2xl)" }}>
+        {/* Feature Post */}
+        {feature && <EditorialCard post={feature} featured />}
 
-      {/* ── Empty State ── */}
-      {!isLoading && !error && posts.length === 0 && (
-        <p
-          style={{
-            fontSize: "14px",
-            color: "var(--muted-foreground)",
-            textAlign: "center",
-            paddingBlock: "var(--space-xl)",
-          }}
-        >
-          No posts yet — check back soon.
-        </p>
-      )}
-
-      {/* ── Post List ── */}
-      {!isLoading && posts.length > 0 && (
-        <ul
-          style={{
-            listStyle: "none",
-            padding: 0,
-            margin: 0,
-            display: "flex",
-            flexDirection: "column",
-            gap: "2px",
-          }}
-        >
-          {posts.map((post, i) => (
-            // ─── motion/react Animation ───
-            // Staggered fade-in for each post item
-            <motion.li
-              key={post.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                ease: [0.16, 1, 0.3, 1],
-                delay: i * 0.06,
-              }}
-            >
-              <Link
-                href={`/post/${post.slug}`}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
-                  gap: "var(--space-md)",
-                  padding: "var(--space-md) var(--space-sm)",
-                  borderRadius: "var(--radius-lg)",
-                  textDecoration: "none",
-                  color: "inherit",
-                  transition:
-                    "background var(--duration-fast) var(--ease-out-expo)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "var(--muted)"
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "transparent"
-                }}
-              >
-                {/* ─── Base-style Tokens (spacing, colors) ─── */}
-                <div style={{ minWidth: 0 }}>
-                  <span
-                    style={{
-                      fontSize: "15px",
-                      fontWeight: 500,
-                      display: "block",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {post.title}
-                  </span>
-                  {post.excerpt && (
-                    <span
-                      style={{
-                        fontSize: "13px",
-                        color: "var(--muted-foreground)",
-                        display: "block",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        marginTop: "2px",
-                      }}
-                    >
-                      {post.excerpt}
-                    </span>
-                  )}
-                </div>
-                <time
-                  dateTime={post.published_at}
-                  style={{
-                    fontSize: "12px",
-                    color: "var(--muted-foreground)",
-                    whiteSpace: "nowrap",
-                    fontVariantNumeric: "tabular-nums",
-                    flexShrink: 0,
-                  }}
-                >
-                  {new Date(post.published_at).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </time>
-              </Link>
-            </motion.li>
+        {/* Staggered Grid */}
+        <div style={{ 
+          display: "grid", 
+          gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", 
+          gap: "var(--space-xl)" 
+        }}>
+          {others.map((post) => (
+            <EditorialCard key={post.id} post={post} />
           ))}
-        </ul>
-      )}
+        </div>
+      </div>
     </div>
+  )
+}
+
+function EditorialCard({ post, featured = false }: { post: any, featured?: boolean }) {
+  const [isHovered, setIsHovered] = useState(false)
+
+  return (
+    <Link
+      href={`/post/${post.slug}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="t-resize glass glow-hover"
+      style={{
+        display: "block",
+        padding: featured ? "var(--space-2xl)" : "var(--space-xl)",
+        borderRadius: "var(--radius-2xl)",
+        border: "1px solid var(--border)",
+        textDecoration: "none",
+        color: "inherit",
+        position: "relative",
+        overflow: "hidden",
+        minHeight: featured ? "320px" : "240px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+      }}
+    >
+      <div>
+        <time style={{ 
+          fontSize: "11px", 
+          fontWeight: 700, 
+          textTransform: "uppercase", 
+          letterSpacing: "0.1em", 
+          color: "var(--muted-foreground)",
+          display: "block",
+          marginBottom: "var(--space-md)"
+        }}>
+          {new Date(post.published_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+        </time>
+        <h2 style={{ 
+          fontSize: featured ? "32px" : "20px", 
+          fontWeight: 800, 
+          letterSpacing: "-0.04em", 
+          lineHeight: 1.1,
+          margin: 0,
+          maxWidth: "90%"
+        }}>
+          {post.title}
+        </h2>
+        
+        {/* Description revealed on hover for non-featured, always visible for featured */}
+        <div style={{ 
+          marginTop: "var(--space-lg)",
+          opacity: featured || isHovered ? 1 : 0,
+          transform: featured || isHovered ? "translateY(0)" : "translateY(8px)",
+          transition: "all 0.4s var(--ease-out-expo)",
+        }}>
+          <p style={{ 
+            fontSize: "15px", 
+            lineHeight: 1.6, 
+            color: "var(--muted-foreground)",
+            display: "-webkit-box",
+            WebkitLineClamp: featured ? 3 : 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+            margin: 0
+          }}>
+            {post.excerpt}
+          </p>
+        </div>
+      </div>
+
+      <div style={{ 
+        marginTop: "var(--space-xl)",
+        display: "flex", 
+        alignItems: "center", 
+        gap: "var(--space-sm)",
+        fontSize: "13px",
+        fontWeight: 700,
+        color: isHovered ? "var(--foreground)" : "var(--muted-foreground)",
+        transition: "color 0.2s ease"
+      }}>
+        <span>View archive</span>
+        <div className="t-icon-swap" data-state={isHovered ? "b" : "a"}>
+          <div className="t-icon" data-icon="a">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </div>
+          <div className="t-icon" data-icon="b">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </Link>
   )
 }

@@ -32,20 +32,29 @@ export const metadata: Metadata = {
   description:
     "writing.",
   keywords: ["design engineer", "portfolio", "motion design", "next.js", "frontend engineering", "ui engineer"],
-  authors: [{ name: "tayo adedigba" }],
-  creator: "tayo adedigba",
+  authors: [{ name: "thing." }],
+  creator: "thing.",
   openGraph: {
-    title: "tayo adedigba",
-    description: "a design engineer's notebook",
-    siteName: "tayo adedigba",
+    title: "thing.",
+    description: "writing.",
+    siteName: "thing.",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/images/og/thing-adedigba-online.png",
+        width: 1200,
+        height: 630,
+        alt: "thing.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "tayo adedigba",
-    description: "a design engineer's notebook",
+    title: "thing.",
+    description: "writing.",
     creator: "@adedigggba",
+    images: ["/images/og/thing-adedigba-online.png"],
   },
   icons: {
     icon: [
@@ -80,7 +89,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className="antialiased font-sans">
       <body>
         <ThemeProvider>
-          <CustomCursor />
+          {/* <CustomCursor /> */}
           {/* ─── Base-style Tokens (spacing, colors) ───
               Content wrapper: max 600px centered on desktop, full-width on mobile */}
           <main

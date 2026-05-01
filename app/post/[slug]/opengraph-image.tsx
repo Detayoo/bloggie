@@ -16,7 +16,7 @@ import { supabase } from '@/lib/supabase'
 export const runtime = 'edge'
 
 // Image metadata
-export const alt = 'tayo adedigba post'
+export const alt = 'thing. post'
 export const size = {
   width: 1200,
   height: 630,
@@ -34,7 +34,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     .eq('slug', slug)
     .single()
 
-  const title = post?.title || 'tayo adedigba'
+  const title = post?.title || 'thing.'
 
   return new ImageResponse(
     (
@@ -78,7 +78,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           }}
         >
           <div style={{ width: '12px', height: '12px', borderRadius: '2px', backgroundColor: '#FF0080' }} />
-          <span style={{ color: '#fff', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em' }}>tayo adedigba</span>
+          <span style={{ color: '#fff', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em' }}>thing.</span>
         </div>
 
         {/* Main Title — Bold Cinematic Grid */}

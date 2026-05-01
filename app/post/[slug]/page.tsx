@@ -30,7 +30,7 @@ export async function generateMetadata({
   if (!post) return { title: "Post Not Found" }
 
   return {
-    title: `${post.title} — tayo adedigba`,
+    title: `${post.title} — thing.`,
     description: post.excerpt,
     openGraph: {
       title: post.title,
