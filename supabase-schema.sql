@@ -13,7 +13,8 @@ create table if not exists posts (
   excerpt     text not null default '',
   content     text not null default '',
   published_at timestamptz not null default now(),
-  kudos_count  integer not null default 0
+  kudos_count  integer not null default 0,
+  status      text not null default 'published' check (status in ('draft', 'published'))
 );
 
 -- Enable Row Level Security (required by Supabase)
@@ -64,3 +65,8 @@ insert into posts (title, slug, excerpt, content, published_at) values
   '<p>Nobody tells you that the hardest part of building in public isn''t the building — it''s the public. Sharing unfinished work feels like showing up to a party in your underwear.</p><p>But here''s what I''ve learned: the feedback you get from shipping something imperfect is worth ten times the feedback you get from shipping something polished six months later. <strong>Speed compounds.</strong></p><p>The trick is to care deeply about craft while caring less about perception. Ship the thing. Then ship the next thing. The body of work speaks louder than any single piece.</p>',
   now() - interval '10 days'
 );
+
+-- ─────────────────────────────────────────────────────────────
+-- Migration: Add status column to existing table
+-- ─────────────────────────────────────────────────────────────
+-- alter table posts add column if not exists status text not null default 'published' check (status in ('draft', 'published'));

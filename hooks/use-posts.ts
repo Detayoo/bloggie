@@ -27,7 +27,7 @@ export function usePosts(): UsePostsReturn {
       // Fetch all posts, ordered newest-first by published_at
       const { data, error: err } = await supabase
         .from("posts")
-        .select("id, title, slug, excerpt, published_at, kudos_count")
+        .select("id, title, slug, excerpt, published_at, kudos_count, status")
         .order("published_at", { ascending: false })
 
       if (err) {

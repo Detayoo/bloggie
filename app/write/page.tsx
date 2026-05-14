@@ -1,27 +1,13 @@
-// ─────────────────────────────────────────────────────────────
-// Write Page — /write
-// ─────────────────────────────────────────────────────────────
-// A clean post-creation form with a WYSIWYG editor.
-// Auto-generates slug from title. Publishes to Supabase.
-//
-// ─── Supabase Query ───
-// Uses the useCreatePost() hook to insert into the posts table.
-//
-// ─── motion/react Animation ───
-// Page-enter animation and field stagger.
-//
-// ─── Base-style Tokens (spacing, colors) ───
-// All typography, spacing, and colors use the design token system.
-// ─────────────────────────────────────────────────────────────
-
 "use client"
 
-import { useState, useCallback } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useCallback, useEffect, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "motion/react"
 import { PostEditor } from "@/components/post-editor"
 import { CustomLoader } from "@/components/custom-loader"
 import { useCreatePost } from "@/hooks/use-create-post"
+import { useUpdatePost } from "@/hooks/use-update-post"
+import { usePost } from "@/hooks/use-post"
 import Link from "next/link"
 
 /** Convert a title string to a URL-safe slug */
@@ -34,25 +20,42 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "")
 }
 
-export default function WritePage() {
+function WritePageContent() {
   const router = useRouter()
-  const { isPublishing, error, publishPost } = useCreatePost()
+  const searchParams = useSearchParams()
+  const editSlug = searchParams.get("slug")
+
+  const { isPublishing, error: createError, publishPost } = useCreatePost()
+  const { isUpdating, error: updateError, updatePost } = useUpdatePost()
+  const { post, isLoading: isFetching } = usePost(editSlug || "")
 
   const [title, setTitle] = useState("")
   const [excerpt, setExcerpt] = useState("")
   const [content, setContent] = useState("")
   const [slug, setSlug] = useState("")
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false)
+  const [isInitialized, setIsInitialized] = useState(false)
+
+  // Populate state when editing an existing post
+  useEffect(() => {
+    if (post && !isInitialized) {
+      setTitle(post.title)
+      setExcerpt(post.excerpt)
+      setContent(post.content)
+      setSlug(post.slug)
+      setIsInitialized(true)
+    }
+  }, [post, isInitialized])
 
   // Auto-generate slug from title (unless user manually edited it)
   const handleTitleChange = useCallback(
     (value: string) => {
       setTitle(value)
-      if (!slugManuallyEdited) {
+      if (!slugManuallyEdited && !editSlug) {
         setSlug(slugify(value))
       }
     },
-    [slugManuallyEdited]
+    [slugManuallyEdited, editSlug]
   )
 
   const handleSlugChange = useCallback((value: string) => {
@@ -60,23 +63,37 @@ export default function WritePage() {
     setSlug(slugify(value))
   }, [])
 
-  const handlePublish = useCallback(async () => {
-    if (!title.trim() || !content.trim()) return
+  const handleSave = useCallback(
+    async (status: "published" | "draft") => {
+      if (!title.trim() || !content.trim()) return
 
-    const success = await publishPost({
-      title: title.trim(),
-      slug: slug || slugify(title),
-      excerpt: excerpt.trim(),
-      content,
-    })
+      const payload = {
+        title: title.trim(),
+        slug: slug || slugify(title),
+        excerpt: excerpt.trim(),
+        content,
+        status,
+      }
 
-    if (success) {
-      router.push("/")
-    }
-  }, [title, slug, excerpt, content, publishPost, router])
+      let success = false
+      if (post?.id) {
+        success = await updatePost({ ...payload, id: post.id })
+      } else {
+        success = await publishPost(payload)
+      }
+
+      if (success) {
+        router.push("/")
+        router.refresh()
+      }
+    },
+    [title, slug, excerpt, content, post, publishPost, updatePost, router]
+  )
+
+  const error = createError || updateError
+  const isPending = isPublishing || isUpdating
 
   // Shared input styles
-  // ─── Base-style Tokens (spacing, colors) ───
   const inputStyle: React.CSSProperties = {
     width: "100%",
     padding: "var(--space-sm) var(--space-md)",
@@ -90,10 +107,17 @@ export default function WritePage() {
     fontFamily: "inherit",
   }
 
+  if (editSlug && isFetching) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", padding: "var(--space-3xl)" }}>
+        <CustomLoader label="Loading post..." />
+      </div>
+    )
+  }
+
   return (
     <div>
       {/* ── Header ── */}
-      {/* ─── motion/react Animation ─── */}
       <motion.header
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -150,7 +174,7 @@ export default function WritePage() {
               margin: "var(--space-xs) 0 0",
             }}
           >
-            New post
+            {post ? "Edit post" : "New post"}
           </h1>
         </div>
       </motion.header>
@@ -158,7 +182,6 @@ export default function WritePage() {
       {/* ── Form Fields ── */}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-md)" }}>
         {/* Title */}
-        {/* ─── motion/react Animation ─── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -201,7 +224,6 @@ export default function WritePage() {
         </motion.div>
 
         {/* Slug */}
-        {/* ─── motion/react Animation ─── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -259,7 +281,6 @@ export default function WritePage() {
         </motion.div>
 
         {/* Excerpt */}
-        {/* ─── motion/react Animation ─── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -300,7 +321,6 @@ export default function WritePage() {
         </motion.div>
 
         {/* Content — WYSIWYG Editor */}
-        {/* ─── motion/react Animation ─── */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -319,7 +339,8 @@ export default function WritePage() {
           >
             Content
           </label>
-          <PostEditor onChange={setContent} />
+          {/* Use key to force re-mount when post is loaded */}
+          <PostEditor key={isInitialized ? "loaded" : "new"} onChange={setContent} initialContent={content} />
         </motion.div>
 
         {/* Error message */}
@@ -340,63 +361,86 @@ export default function WritePage() {
           )}
         </AnimatePresence>
 
-        {/* Publish Button */}
-        {/* ─── motion/react Animation ─── */}
+        {/* Action Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-          style={{ paddingTop: "var(--space-sm)" }}
+          style={{ 
+            paddingTop: "var(--space-sm)",
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "var(--space-md)"
+          }}
         >
           <button
             type="button"
-            onClick={handlePublish}
-            disabled={isPublishing || !title.trim() || !content.trim()}
+            onClick={() => handleSave("draft")}
+            disabled={isPending || !title.trim() || !content.trim()}
             style={{
-              width: "100%",
               height: 48,
               borderRadius: "var(--radius-lg)",
-              border: "none",
-              background: !title.trim() || !content.trim()
-                ? "var(--muted)"
-                : "var(--foreground)",
-              color: !title.trim() || !content.trim()
-                ? "var(--muted-foreground)"
-                : "var(--background)",
+              border: "1px solid var(--border)",
+              background: "var(--card)",
+              color: "var(--foreground)",
               fontSize: "15px",
               fontWeight: 600,
               fontFamily: "inherit",
-              cursor:
-                isPublishing || !title.trim() || !content.trim()
-                  ? "not-allowed"
-                  : "pointer",
-              transition:
-                "background var(--duration-fast) var(--ease-out-expo), transform var(--duration-fast) var(--ease-out-expo)",
+              cursor: isPending || !title.trim() || !content.trim() ? "not-allowed" : "pointer",
+              transition: "all var(--duration-fast) var(--ease-out-expo)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: "var(--space-sm)",
+              opacity: !title.trim() || !content.trim() ? 0.5 : 1,
             }}
-            onMouseDown={(e) => {
-              if (!isPublishing && title.trim() && content.trim()) {
-                e.currentTarget.style.transform = "scale(0.98)"
+            onMouseEnter={(e) => {
+              if (!isPending && title.trim() && content.trim()) {
+                e.currentTarget.style.background = "var(--muted)"
               }
             }}
-            onMouseUp={(e) => {
-              e.currentTarget.style.transform = "scale(1)"
-            }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "scale(1)"
+              e.currentTarget.style.background = "var(--card)"
             }}
           >
-            {isPublishing ? (
-              <CustomLoader size="sm" label="Publishing…" />
+            Save as Draft
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSave("published")}
+            disabled={isPending || !title.trim() || !content.trim()}
+            style={{
+              height: 48,
+              borderRadius: "var(--radius-lg)",
+              border: "none",
+              background: !title.trim() || !content.trim() ? "var(--muted)" : "var(--foreground)",
+              color: !title.trim() || !content.trim() ? "var(--muted-foreground)" : "var(--background)",
+              fontSize: "15px",
+              fontWeight: 600,
+              fontFamily: "inherit",
+              cursor: isPending || !title.trim() || !content.trim() ? "not-allowed" : "pointer",
+              transition: "all var(--duration-fast) var(--ease-out-expo)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {isPending ? (
+              <CustomLoader size="sm" label={post ? "Updating…" : "Publishing…"} />
             ) : (
-              "Publish"
+              post ? "Update Post" : "Publish"
             )}
           </button>
         </motion.div>
       </div>
     </div>
+  )
+}
+
+export default function WritePage() {
+  return (
+    <Suspense fallback={<CustomLoader label="Preparing editor..." />}>
+      <WritePageContent />
+    </Suspense>
   )
 }

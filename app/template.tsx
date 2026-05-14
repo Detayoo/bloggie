@@ -25,6 +25,11 @@ export default function Template({ children }: { children: React.ReactNode }) {
     setIsMounting(false)
   }, [pathname])
 
+  // Bypass transitions for the editor to ensure fullscreen stability
+  if (pathname === "/editor") {
+    return <>{children}</>
+  }
+
   return (
     <div 
       className="t-page-slide" 
@@ -32,9 +37,12 @@ export default function Template({ children }: { children: React.ReactNode }) {
       style={{ 
         width: "100%", 
         minHeight: "100%",
-        // Disable exit slide for Next.js consistency unless we use parallel routes
+        "--page-slide-distance": "8px",
+        "--page-slide-dur": "250ms",
+        "--page-fade-dur": "200ms",
+        "--page-blur": "2px",
         "--page-exit-enabled": "1",
-        "--page-stagger": "50ms"
+        "--page-stagger": "0ms"
       } as any}
     >
       <div className="t-page" data-page-id={pageId}>

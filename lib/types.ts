@@ -11,6 +11,7 @@ export interface Post {
   content: string
   published_at: string
   kudos_count: number
+  status: 'draft' | 'published'
 }
 
 /** Response shape after incrementing kudos */

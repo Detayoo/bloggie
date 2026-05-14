@@ -21,6 +21,7 @@ interface CreatePostInput {
   slug: string
   excerpt: string
   content: string
+  status?: 'draft' | 'published'
 }
 
 interface UseCreatePostReturn {
@@ -49,6 +50,7 @@ export function useCreatePost(): UseCreatePostReturn {
         content: input.content,
         published_at: new Date().toISOString(),
         kudos_count: 0,
+        status: input.status || 'published',
       })
 
       if (err) {
